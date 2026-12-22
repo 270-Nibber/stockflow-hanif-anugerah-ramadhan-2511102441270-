@@ -1,0 +1,50 @@
+CREATE DATABASE IF NOT EXISTS stockflow_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE stockflow_db;
+
+CREATE TABLE users (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ nama VARCHAR(100) NOT NULL,
+ username VARCHAR(50) NOT NULL UNIQUE,
+ password VARCHAR(255) NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE kategori (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ nama_kategori VARCHAR(100) NOT NULL UNIQUE,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE barang (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ kode_barang VARCHAR(40) NOT NULL UNIQUE,
+ nama_barang VARCHAR(150) NOT NULL,
+ kategori_id INT NOT NULL,
+ stok INT NOT NULL DEFAULT 0,
+ batas_minimum INT NOT NULL DEFAULT 5,
+ deskripsi TEXT NULL,
+ gambar VARCHAR(255) NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ CONSTRAINT fk_barang_kategori FOREIGN KEY (kategori_id) REFERENCES kategori(id)
+ ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE transaksi (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ barang_id INT NOT NULL,
+ user_id INT NOT NULL,
+ jenis ENUM('masuk','keluar') NOT NULL,
+ jumlah INT NOT NULL,
+ catatan VARCHAR(255) NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_transaksi_barang FOREIGN KEY (barang_id) REFERENCES barang(id)
+ ON UPDATE CASCADE ON DELETE RESTRICT,
+ CONSTRAINT fk_transaksi_user FOREIGN KEY (user_id) REFERENCES users(id)
+ ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+INSERT INTO kategori(nama_kategori) VALUES
+('Elektronik'),('Peralatan Kantor'),('Perlengkapan'),('Furniture');
+
+-- Buat akun melalui halaman Register setelah database diimpor.
